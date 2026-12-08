@@ -936,29 +936,66 @@
   .sy-code .nt-code{ max-width:220px; letter-spacing:.2em; }
 </style>
 <style id="scGateStyle">
-  .sc-gate{ position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center; padding:24px max(16px, env(safe-area-inset-right,0px)) 24px max(16px, env(safe-area-inset-left,0px)); background:linear-gradient(160deg, #3F8FD0 0%, #2F7BBE 55%, #2568A8 100%); color:#fff; font-family:inherit; overflow:auto; }
-  .sc-gate-card{ position:relative; width:100%; max-width:400px; margin-top:56px; display:flex; flex-direction:column; align-items:center; gap:16px; padding:76px 32px 30px; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.22); border-radius:22px; box-shadow:0 20px 50px rgba(10,40,80,.25); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); box-sizing:border-box; }
-  .sc-gate-avatar{ position:absolute; top:-56px; left:50%; transform:translateX(-50%); width:112px; height:112px; border-radius:50%; background:#1F6CB0; display:grid; place-items:end center; overflow:hidden; box-shadow:0 8px 24px rgba(10,40,80,.3); }
-  .sc-gate-avatar svg{ width:84px; height:84px; margin-bottom:-6px; }
-  .sc-gate h1{ margin:0; font-size:28px; font-weight:600; letter-spacing:0; line-height:1.2; color:#fff; }
-  .sc-gate-sub{ margin:-8px 0 4px; font-size:14px; color:rgba(255,255,255,.85); text-align:center; }
-  .sc-gate form{ width:100%; display:flex; flex-direction:column; gap:14px; }
-  .sc-gate-field{ display:flex; align-items:center; gap:12px; background:#fff; border-radius:4px; padding:0 14px; min-height:50px; border:2px solid transparent; transition:border-color .15s, box-shadow .15s; }
-  .sc-gate-field:focus-within{ border-color:#BFE0FF; box-shadow:0 0 0 3px rgba(255,255,255,.35); }
-  .sc-gate-field svg{ flex:none; color:#2F7BBE; }
-  .sc-gate-field input{ flex:1; min-width:0; font:inherit; font-size:16px; color:#1C3550; background:none; border:0; outline:none; padding:12px 0; }
-  .sc-gate-field input::placeholder{ color:#5A9BD0; }
-  .sc-gate-rem{ display:flex; align-items:center; gap:8px; font-size:14px; color:rgba(255,255,255,.92); cursor:pointer; align-self:flex-start; min-height:32px; }
-  .sc-gate-rem input{ width:16px; height:16px; accent-color:#1F6CB0; margin:0; cursor:pointer; }
-  .sc-gate button{ align-self:center; font:inherit; font-size:15px; font-weight:600; letter-spacing:0; color:#fff; background:#2A78BC; border:0; border-radius:999px; min-height:46px; min-width:170px; padding:0 32px; cursor:pointer; box-shadow:0 6px 16px rgba(10,40,80,.25); transition:background .15s, transform .1s; }
-  .sc-gate button:hover{ background:#1F6CB0; }
-  .sc-gate button:active{ transform:translateY(1px); }
-  .sc-gate button:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
-  .sc-gate button:disabled{ opacity:.7; cursor:wait; }
-  .sc-gate-err{ min-height:20px; font-size:14px; font-weight:600; color:#FFE1E1; text-align:center; }
-  .sc-gate-card.shake{ animation:scShake .35s; }
-  @keyframes scShake{ 0%,100%{ transform:none } 25%{ transform:translateX(-6px) } 75%{ transform:translateX(6px) } }
-  @media (max-width:420px){ .sc-gate-card{ padding:70px 22px 26px; } .sc-gate h1{ font-size:24px; } }
+  .sc-gate{ position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center; padding:24px max(16px, env(safe-area-inset-right,0px)) 24px max(16px, env(safe-area-inset-left,0px)); background:radial-gradient(1200px 700px at 15% 10%, #4FA3E6 0%, transparent 60%), radial-gradient(900px 600px at 90% 90%, #1B4F8F 0%, transparent 60%), linear-gradient(135deg, #2E7FC6 0%, #1D5FA3 50%, #163F78 100%); color:#fff; font-family:inherit; overflow:auto; isolation:isolate; transition:opacity .45s ease, transform .45s ease; }
+  .sc-gate.out{ opacity:0; transform:scale(1.03); pointer-events:none; }
+  .sc-gate::before{ content:""; position:fixed; inset:0; z-index:-1; background-image:linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px); background-size:44px 44px; mask-image:radial-gradient(ellipse at center, #000 30%, transparent 75%); -webkit-mask-image:radial-gradient(ellipse at center, #000 30%, transparent 75%); }
+  .sc-orb{ position:fixed; z-index:-1; border-radius:50%; filter:blur(60px); opacity:.55; animation:scFloat 14s ease-in-out infinite alternate; }
+  .sc-orb.a{ width:420px; height:420px; left:-80px; top:-60px; background:#6EC1FF; }
+  .sc-orb.b{ width:360px; height:360px; right:-60px; bottom:-80px; background:#3B6FE0; animation-duration:18s; }
+  .sc-orb.c{ width:260px; height:260px; left:55%; top:12%; background:#8FE3FF; opacity:.35; animation-duration:22s; }
+  @keyframes scFloat{ 0%{ transform:translate(0,0) scale(1) } 50%{ transform:translate(40px,-30px) scale(1.08) } 100%{ transform:translate(-30px,40px) scale(.95) } }
+  .sc-gate-shell{ position:relative; width:100%; max-width:1000px; min-height:580px; display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); border-radius:28px; overflow:hidden; background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.28); box-shadow:0 30px 80px rgba(6,24,56,.45), inset 0 1px 0 rgba(255,255,255,.35); backdrop-filter:blur(18px) saturate(140%); -webkit-backdrop-filter:blur(18px) saturate(140%); animation:scRise .7s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes scRise{ from{ opacity:0; transform:translateY(24px) scale(.98) } to{ opacity:1; transform:none } }
+  .sc-gate-brand{ position:relative; display:flex; flex-direction:column; justify-content:space-between; gap:28px; padding:48px 48px 40px; background:linear-gradient(160deg, rgba(255,255,255,.16), rgba(255,255,255,.02)); border-right:1px solid rgba(255,255,255,.18); overflow:hidden; }
+  .sc-gate-brand::after{ content:""; position:absolute; width:520px; height:520px; right:-260px; bottom:-260px; border-radius:50%; border:1px solid rgba(255,255,255,.18); box-shadow:0 0 0 60px rgba(255,255,255,.04), 0 0 0 120px rgba(255,255,255,.03); }
+  .sc-gate-logo{ display:flex; align-items:center; gap:14px; }
+  .sc-gate-logo i{ width:52px; height:52px; border-radius:16px; display:grid; place-items:center; background:linear-gradient(145deg, #FFFFFF, #D6EBFF); color:#1D5FA3; box-shadow:0 10px 24px rgba(6,24,56,.25); font-style:normal; }
+  .sc-gate-logo b{ display:block; font-size:15px; font-weight:700; letter-spacing:.02em; }
+  .sc-gate-logo span{ display:block; font-size:13px; color:rgba(255,255,255,.78); }
+  .sc-gate-hero h2{ margin:0 0 12px; font-size:40px; line-height:1.15; font-weight:700; letter-spacing:-.01em; text-wrap:balance; }
+  .sc-gate-hero p{ margin:0; max-width:34ch; font-size:16px; line-height:1.6; color:rgba(255,255,255,.85); }
+  .sc-gate-points{ display:flex; flex-direction:column; gap:12px; margin:0; padding:0; list-style:none; position:relative; z-index:1; }
+  .sc-gate-points li{ display:flex; align-items:center; gap:12px; font-size:14px; color:rgba(255,255,255,.9); }
+  .sc-gate-points svg{ flex:none; width:30px; height:30px; padding:7px; border-radius:10px; background:rgba(255,255,255,.14); box-sizing:border-box; }
+  .sc-gate-form{ min-width:0; display:flex; flex-direction:column; justify-content:center; gap:18px; padding:48px 52px; background:rgba(255,255,255,.94); color:#14304F; }
+  .sc-gate-avatar{ width:84px; height:84px; border-radius:50%; display:grid; place-items:end center; overflow:hidden; background:linear-gradient(145deg, #2E7FC6, #1D5FA3); box-shadow:0 12px 28px rgba(29,95,163,.35), 0 0 0 6px rgba(46,127,198,.12); animation:scPulse 3.2s ease-in-out infinite; }
+  .sc-gate-avatar svg{ width:64px; height:64px; margin-bottom:-4px; }
+  @keyframes scPulse{ 0%,100%{ box-shadow:0 12px 28px rgba(29,95,163,.35), 0 0 0 6px rgba(46,127,198,.12) } 50%{ box-shadow:0 12px 28px rgba(29,95,163,.35), 0 0 0 14px rgba(46,127,198,.05) } }
+  .sc-gate h1{ margin:4px 0 0; font-size:30px; font-weight:700; letter-spacing:0; line-height:1.2; color:#0F2A48; }
+  .sc-gate-sub{ margin:-8px 0 6px; font-size:15px; color:#5B7593; }
+  .sc-gate form{ display:flex; flex-direction:column; gap:16px; }
+  .sc-gate-field{ position:relative; display:flex; align-items:center; gap:12px; background:#F2F7FC; border:1.5px solid #D5E3F1; border-radius:14px; padding:0 8px 0 16px; min-height:56px; transition:border-color .2s, box-shadow .2s, background .2s; }
+  .sc-gate-field:focus-within{ background:#fff; border-color:#2E7FC6; box-shadow:0 0 0 5px rgba(46,127,198,.16); }
+  .sc-gate-field > svg{ flex:none; color:#2E7FC6; }
+  .sc-gate-field input{ flex:1; min-width:0; font:inherit; font-size:17px; color:#0F2A48; background:none; border:0; outline:none; padding:14px 0; }
+  .sc-gate-field input::placeholder{ color:#7F9BB8; }
+  .sc-gate-eye{ flex:none; width:40px; height:40px; display:grid; place-items:center; border:0; border-radius:10px; background:none; color:#5B7593; cursor:pointer; }
+  .sc-gate-eye:hover{ background:#E3EEF9; color:#1D5FA3; }
+  .sc-gate-rem{ display:flex; align-items:center; gap:10px; font-size:14px; color:#3D5877; cursor:pointer; align-self:flex-start; min-height:32px; }
+  .sc-gate-rem input{ width:18px; height:18px; accent-color:#1D5FA3; margin:0; cursor:pointer; }
+  .sc-gate-btn{ position:relative; overflow:hidden; font:inherit; font-size:16px; font-weight:700; color:#fff; background:linear-gradient(135deg, #3A8FD6, #1D5FA3); border:0; border-radius:14px; min-height:54px; cursor:pointer; box-shadow:0 12px 26px rgba(29,95,163,.35); transition:transform .15s, box-shadow .2s, filter .2s; }
+  .sc-gate-btn::after{ content:""; position:absolute; top:0; left:-60%; width:40%; height:100%; background:linear-gradient(100deg, transparent, rgba(255,255,255,.45), transparent); transform:skewX(-20deg); transition:left .6s ease; }
+  .sc-gate-btn:hover{ transform:translateY(-2px); box-shadow:0 16px 32px rgba(29,95,163,.42); }
+  .sc-gate-btn:hover::after{ left:120%; }
+  .sc-gate-btn:active{ transform:translateY(0); }
+  .sc-gate-btn:focus-visible{ outline:3px solid #8FC9FF; outline-offset:3px; }
+  .sc-gate-btn:disabled{ filter:saturate(.7); cursor:wait; }
+  .sc-gate-btn .spin{ display:inline-block; width:16px; height:16px; margin-right:8px; vertical-align:-3px; border:2px solid rgba(255,255,255,.5); border-top-color:#fff; border-radius:50%; animation:scSpin .7s linear infinite; }
+  @keyframes scSpin{ to{ transform:rotate(360deg) } }
+  .sc-gate-err{ min-height:20px; font-size:14px; font-weight:600; color:#C62828; text-align:center; }
+  .sc-gate-foot{ font-size:12.5px; color:#7F9BB8; text-align:center; }
+  .sc-gate-shell.shake .sc-gate-form{ animation:scShake .4s; }
+  @keyframes scShake{ 0%,100%{ transform:none } 20%{ transform:translateX(-8px) } 40%{ transform:translateX(8px) } 60%{ transform:translateX(-5px) } 80%{ transform:translateX(5px) } }
+  @media (max-width:880px){
+    .sc-gate-shell{ grid-template-columns:minmax(0,1fr); max-width:440px; min-height:0; }
+    .sc-gate-brand{ padding:24px 24px 20px; gap:0; border-right:0; border-bottom:1px solid rgba(255,255,255,.18); }
+    .sc-gate-hero, .sc-gate-points{ display:none; }
+    .sc-gate-form{ padding:30px 24px 26px; align-items:stretch; }
+    .sc-gate-avatar{ align-self:center; }
+    .sc-gate h1, .sc-gate-sub{ text-align:center; }
+    .sc-gate h1{ font-size:26px; }
+  }
+  @media (prefers-reduced-motion: reduce){ .sc-orb, .sc-gate-avatar, .sc-gate-shell{ animation:none !important; } .sc-gate{ transition:none; } }
 </style>
 <script>
 /* Case data is encrypted. It is opened with the site code, which is not in this page; after one correct entry the browser remembers it. */
@@ -987,24 +1024,40 @@
       return new Promise(function(resolve){
         var g = document.createElement("div");
         g.className = "sc-gate"; g.setAttribute("role", "dialog"); g.setAttribute("aria-modal", "true"); g.setAttribute("aria-labelledby", "scGateTitle");
-        g.innerHTML = '<div class="sc-gate-card" id="scGateCard">' +
-          '<div class="sc-gate-avatar" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="22" r="13" fill="#E3E6EE"/><path d="M6 64c0-15 11.5-25 26-25s26 10 26 25z" fill="#E3E6EE"/></svg></div>' +
-          '<h1 id="scGateTitle">เข้าสู่ระบบ</h1><p class="sc-gate-sub">ระบบค้นหาเคส</p>' +
-          '<form id="scGateForm" autocomplete="off">' +
-            '<label class="sc-gate-field" for="scGateIn"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1.5A1.5 1.5 0 0 1 20 11.5v9A1.5 1.5 0 0 1 18.5 22h-13A1.5 1.5 0 0 1 4 20.5v-9A1.5 1.5 0 0 1 5.5 10zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>' +
-            '<input id="scGateIn" type="password" autocomplete="current-password" placeholder="รหัสผ่าน" aria-label="รหัสผ่าน" required></label>' +
-            '<label class="sc-gate-rem"><input type="checkbox" id="scGateRem" checked>จดจำในเครื่องนี้</label>' +
-            '<button type="submit" id="scGateBtn">เข้าสู่ระบบ</button>' +
-            '<div class="sc-gate-err" id="scGateErr" aria-live="polite"></div>' +
-          '</form></div>';
+        var ck = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+        g.innerHTML = '<span class="sc-orb a"></span><span class="sc-orb b"></span><span class="sc-orb c"></span>' +
+          '<div class="sc-gate-shell" id="scGateCard">' +
+            '<div class="sc-gate-brand">' +
+              '<div class="sc-gate-logo"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M8 11h6M11 8v6"/></svg></i><div><b>Emergency Operations Center</b><span>ระบบค้นหาเคส</span></div></div>' +
+              '<div class="sc-gate-hero"><h2>ค้นหาเคสได้ทันที<br>ระหว่างรับสาย</h2><p>ค้นจากเคสที่ผ่านมา ใช้เป็นแม่แบบ และจดโน้ตระหว่างคุยสายได้ในหน้าเดียว</p></div>' +
+              '<ul class="sc-gate-points">' +
+                '<li>' + ck + '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>ข้อมูลเคสเข้ารหัส เปิดได้เฉพาะผู้มีรหัส</li>' +
+                '<li>' + ck + '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>โน้ตเก็บไว้ในเครื่องนี้เท่านั้น</li>' +
+              '</ul>' +
+            '</div>' +
+            '<div class="sc-gate-form">' +
+              '<div class="sc-gate-avatar" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="23" r="12" fill="#E8F1FB"/><path d="M8 64c0-14 10.7-23 24-23s24 9 24 23z" fill="#E8F1FB"/></svg></div>' +
+              '<h1 id="scGateTitle">เข้าสู่ระบบ</h1><p class="sc-gate-sub">ใส่รหัสผ่านเพื่อเปิดข้อมูลเคส</p>' +
+              '<form id="scGateForm" autocomplete="off">' +
+                '<label class="sc-gate-field" for="scGateIn"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1.5A1.5 1.5 0 0 1 20 11.5v9A1.5 1.5 0 0 1 18.5 22h-13A1.5 1.5 0 0 1 4 20.5v-9A1.5 1.5 0 0 1 5.5 10zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>' +
+                '<input id="scGateIn" type="password" autocomplete="current-password" placeholder="รหัสผ่าน" aria-label="รหัสผ่าน" required>' +
+                '<button type="button" class="sc-gate-eye" id="scGateEye" aria-label="แสดงรหัสผ่าน" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></label>' +
+                '<label class="sc-gate-rem"><input type="checkbox" id="scGateRem" checked>จดจำในเครื่องนี้</label>' +
+                '<button type="submit" class="sc-gate-btn" id="scGateBtn">เข้าสู่ระบบ</button>' +
+                '<div class="sc-gate-err" id="scGateErr" aria-live="polite"></div>' +
+              '</form>' +
+              '<div class="sc-gate-foot">ติดต่อผู้ดูแลระบบหากไม่มีรหัส</div>' +
+            '</div>' +
+          '</div>';
         document.body.appendChild(g);
         var inp = g.querySelector("#scGateIn"), btn = g.querySelector("#scGateBtn"), err = g.querySelector("#scGateErr"), card = g.querySelector("#scGateCard");
+        g.querySelector("#scGateEye").addEventListener("click", function(){ var show = inp.type === "password"; inp.type = show ? "text" : "password"; this.setAttribute("aria-pressed", show); this.setAttribute("aria-label", show ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน"); inp.focus(); });
         setTimeout(function(){ inp.focus(); }, 30);
         g.querySelector("#scGateForm").addEventListener("submit", function(e){
           e.preventDefault();
           var v = inp.value; if(!v) return;
-          btn.disabled = true; btn.textContent = "กำลังเปิด…"; err.textContent = "";
-          decrypt(all, v).then(function(bytes){ setS(v, g.querySelector("#scGateRem").checked); g.remove(); resolve(bytes); }, function(){
+          btn.disabled = true; btn.innerHTML = '<span class="spin" aria-hidden="true"></span>กำลังเปิด…'; err.textContent = "";
+          decrypt(all, v).then(function(bytes){ setS(v, g.querySelector("#scGateRem").checked); g.classList.add("out"); setTimeout(function(){ g.remove(); }, 450); resolve(bytes); }, function(){
             btn.disabled = false; btn.textContent = "เข้าสู่ระบบ"; err.textContent = "รหัสไม่ถูกต้อง"; inp.value = ""; inp.focus();
             card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
           });

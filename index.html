@@ -951,7 +951,7 @@
   @keyframes scShake{ 0%,100%{ transform:none } 25%{ transform:translateX(-6px) } 75%{ transform:translateX(6px) } }
 </style>
 <script>
-/* Case data is encrypted. It is opened with the site code, which is never stored in this page. */
+/* Case data is encrypted. It is opened with the site code, which is not in this page; after one correct entry the browser remembers it. */
 (function(){
   var KEY = "sc_site_code";
   function b2u(b64){ var s = atob(b64), u = new Uint8Array(s.length); for(var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
@@ -961,8 +961,9 @@
       return crypto.subtle.deriveKey({ name: "PBKDF2", salt: salt, iterations: 310000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
     }).then(function(k){ return crypto.subtle.decrypt({ name: "AES-GCM", iv: iv }, k, ct); }).then(function(b){ return new Uint8Array(b); });
   }
-  function getS(){ try{ return sessionStorage.getItem(KEY) || ""; }catch(e){ return ""; } }
-  function setS(v){ try{ sessionStorage.setItem(KEY, v); }catch(e){} }
+  /* remembered on this device after the first correct entry */
+  function getS(){ try{ return localStorage.getItem(KEY) || sessionStorage.getItem(KEY) || ""; }catch(e){ return ""; } }
+  function setS(v){ try{ localStorage.setItem(KEY, v); }catch(e){ try{ sessionStorage.setItem(KEY, v); }catch(e2){} } }
   window.scUnlockData = function(b64){
     var all = b2u(b64);
     if(!(window.crypto && crypto.subtle)) return Promise.reject(new Error("no-crypto"));

@@ -936,7 +936,7 @@
   .sy-code .nt-code{ max-width:220px; letter-spacing:.2em; }
 </style>
 <style id="scGateStyle">
-  .sc-gate{ position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center; padding:24px max(16px, env(safe-area-inset-right,0px)) 24px max(16px, env(safe-area-inset-left,0px)); background:radial-gradient(1200px 700px at 15% 10%, #4FA3E6 0%, transparent 60%), radial-gradient(900px 600px at 90% 90%, #1B4F8F 0%, transparent 60%), linear-gradient(135deg, #2E7FC6 0%, #1D5FA3 50%, #163F78 100%); color:#fff; font-family:inherit; overflow:auto; isolation:isolate; transition:opacity .45s ease, transform .45s ease; }
+  .sc-gate{ position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center; padding:24px max(16px, env(safe-area-inset-right,0px)) 24px max(16px, env(safe-area-inset-left,0px)); background:radial-gradient(1200px 700px at 15% 10%, #4FA3E6 0%, transparent 60%), radial-gradient(900px 600px at 90% 90%, #1B4F8F 0%, transparent 60%), linear-gradient(135deg, #2E7FC6 0%, #1D5FA3 50%, #163F78 100%); color:#fff; font-family:system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans Thai", "Leelawadee UI", Thonburi, sans-serif; overflow:auto; isolation:isolate; transition:opacity .45s ease, transform .45s ease; }
   .sc-gate.out{ opacity:0; transform:scale(1.03); pointer-events:none; }
   .sc-gate::before{ content:""; position:fixed; inset:0; z-index:-1; background-image:linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px); background-size:44px 44px; mask-image:radial-gradient(ellipse at center, #000 30%, transparent 75%); -webkit-mask-image:radial-gradient(ellipse at center, #000 30%, transparent 75%); }
   .sc-orb{ position:fixed; z-index:-1; border-radius:50%; filter:blur(60px); opacity:.55; animation:scFloat 14s ease-in-out infinite alternate; }
@@ -967,6 +967,7 @@
   .sc-gate-field{ position:relative; display:flex; align-items:center; gap:12px; background:#F2F7FC; border:1.5px solid #D5E3F1; border-radius:14px; padding:0 8px 0 16px; min-height:56px; transition:border-color .2s, box-shadow .2s, background .2s; }
   .sc-gate-field:focus-within{ background:#fff; border-color:#2E7FC6; box-shadow:0 0 0 5px rgba(46,127,198,.16); }
   .sc-gate-field > svg{ flex:none; color:#2E7FC6; }
+  .sc-gate input, .sc-gate button{ font-family:inherit; }
   .sc-gate-field input{ flex:1; min-width:0; font:inherit; font-size:17px; color:#0F2A48; background:none; border:0; outline:none; padding:14px 0; }
   .sc-gate-field input::placeholder{ color:#7F9BB8; }
   .sc-gate-eye{ flex:none; width:40px; height:40px; display:grid; place-items:center; border:0; border-radius:10px; background:none; color:#5B7593; cursor:pointer; }
@@ -1029,7 +1030,6 @@
           '<div class="sc-gate-shell" id="scGateCard">' +
             '<div class="sc-gate-brand">' +
               '<div class="sc-gate-logo"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M8 11h6M11 8v6"/></svg></i><div><b>Emergency Operations Center</b><span>ระบบค้นหาเคส</span></div></div>' +
-              '<div class="sc-gate-hero"><h2>ค้นหาเคสได้ทันที<br>ระหว่างรับสาย</h2><p>ค้นจากเคสที่ผ่านมา ใช้เป็นแม่แบบ และจดโน้ตระหว่างคุยสายได้ในหน้าเดียว</p></div>' +
               '<ul class="sc-gate-points">' +
                 '<li>' + ck + '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>ข้อมูลเคสเข้ารหัส เปิดได้เฉพาะผู้มีรหัส</li>' +
                 '<li>' + ck + '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>โน้ตเก็บไว้ในเครื่องนี้เท่านั้น</li>' +

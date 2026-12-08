@@ -1006,27 +1006,36 @@ if(window.top !== window.self){ document.documentElement.style.display = "none";
 (function(){
   var KEY = "sc_site_code";
   function b2u(b64){ var s = atob(b64), u = new Uint8Array(s.length); for(var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
-  function decrypt(all, code){
-    var salt = all.slice(0, 16), iv = all.slice(16, 28), ct = all.slice(28), enc = new TextEncoder();
-    return crypto.subtle.importKey("raw", enc.encode(code), "PBKDF2", false, ["deriveKey"]).then(function(base){
+  function keyFor(code, salt){
+    return crypto.subtle.importKey("raw", new TextEncoder().encode(code), "PBKDF2", false, ["deriveKey"]).then(function(base){
       return crypto.subtle.deriveKey({ name: "PBKDF2", salt: salt, iterations: 600000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
-    }).then(function(k){ return crypto.subtle.decrypt({ name: "AES-GCM", iv: iv }, k, ct); }).then(function(b){ return new Uint8Array(b); });
+    });
   }
-  /* remembered on this device after the first correct entry */
-  function getS(){ try{ return localStorage.getItem(KEY) || sessionStorage.getItem(KEY) || ""; }catch(e){ return ""; } }
-  function setS(v, remember){
-    try{ if(remember === false){ localStorage.removeItem(KEY); sessionStorage.setItem(KEY, v); } else { localStorage.setItem(KEY, v); } }
-    catch(e){ try{ sessionStorage.setItem(KEY, v); }catch(e2){} }
-  }
+  function open(all, key){ return crypto.subtle.decrypt({ name: "AES-GCM", iv: all.slice(16, 28) }, key, all.slice(28)).then(function(b){ return new Uint8Array(b); }); }
+  function b64s(u){ var s = ""; for(var i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); }
+  /* The device remembers a locked key, not the code itself: the key can't be read out as text */
+  var memKey = null;
+  function db(){ return new Promise(function(res, rej){ var r = indexedDB.open("sc_gate", 1); r.onupgradeneeded = function(){ r.result.createObjectStore("k"); }; r.onsuccess = function(){ res(r.result); }; r.onerror = function(){ rej(r.error); }; }); }
+  function idb(mode, fn){ return db().then(function(d){ return new Promise(function(res, rej){ var t = d.transaction("k", mode), s = t.objectStore("k"), q = fn(s); t.oncomplete = function(){ res(q && q.result); d.close(); }; t.onerror = function(){ rej(t.error); d.close(); }; }); }); }
+  function loadKey(){ return idb("readonly", function(s){ return s.get("site"); }).catch(function(){ return null; }); }
+  function saveKey(key, salt){ return idb("readwrite", function(s){ return s.put({ key: key, salt: b64s(salt) }, "site"); }).catch(function(){}); }
+  function dropKey(){ return idb("readwrite", function(s){ return s.delete("site"); }).catch(function(){}); }
+  function oldCode(){ try{ return localStorage.getItem(KEY) || sessionStorage.getItem(KEY) || ""; }catch(e){ return ""; } }
+  function dropOld(){ try{ localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); }catch(e){} }
   var FK = "sc_gate_fail";
   function fails(){ try{ var v = JSON.parse(localStorage.getItem(FK) || "null"); return v && typeof v.n === "number" ? v : { n: 0, until: 0 }; }catch(e){ return { n: 0, until: 0 }; } }
   function setFails(v){ try{ if(v) localStorage.setItem(FK, JSON.stringify(v)); else localStorage.removeItem(FK); }catch(e){} }
-  window.scLogout = function(){ try{ localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); }catch(e){} location.reload(); };
+  window.scLogout = function(){ dropOld(); try{ sessionStorage.removeItem("sc_gate_mem"); }catch(e){} dropKey().then(function(){ location.reload(); }); };
   window.scUnlockData = function(b64){
     var all = b2u(b64);
     if(!(window.crypto && crypto.subtle)) return Promise.reject(new Error("no-crypto"));
-    var saved = getS();
-    var first = saved ? decrypt(all, saved).catch(function(){ return null; }) : Promise.resolve(null);
+    var salt = all.slice(0, 16), saltS = b64s(salt);
+    var first = loadKey().then(function(rec){
+      if(rec && rec.key && rec.salt === saltS) return open(all, rec.key).catch(function(){ return null; });
+      var old = oldCode(); if(!old) return null;
+      /* move a code saved by the older version into a locked key, then forget the text */
+      return keyFor(old, salt).then(function(k){ return open(all, k).then(function(b){ return saveKey(k, salt).then(function(){ dropOld(); return b; }); }); }).catch(function(){ dropOld(); return null; });
+    });
     return first.then(function(bytes){
       if(bytes) return bytes;
       return new Promise(function(resolve){
@@ -1066,7 +1075,8 @@ if(window.top !== window.self){ document.documentElement.style.display = "none";
           var f = fails(), wait = Math.ceil((f.until - Date.now()) / 1000);
           if(wait > 0){ err.textContent = "ลองผิดหลายครั้ง รออีก " + wait + " วินาที"; return; }
           btn.disabled = true; btn.innerHTML = '<span class="spin" aria-hidden="true"></span>กำลังเปิด…'; err.textContent = "";
-          decrypt(all, v).then(function(bytes){ setFails(null); setS(v, g.querySelector("#scGateRem").checked); g.classList.add("out"); setTimeout(function(){ g.remove(); }, 450); resolve(bytes); }, function(){
+          var remember = g.querySelector("#scGateRem").checked, kk;
+          keyFor(v, salt).then(function(k){ kk = k; return open(all, k); }).then(function(bytes){ setFails(null); dropOld(); (remember ? saveKey(kk, salt) : dropKey()); g.classList.add("out"); setTimeout(function(){ g.remove(); }, 450); resolve(bytes); }, function(){
             var ff = fails(); ff.n += 1; if(ff.n >= 5){ ff.until = Date.now() + Math.min(300, 30 * Math.pow(2, ff.n - 5)) * 1000; } setFails(ff);
             btn.disabled = false; btn.textContent = "เข้าสู่ระบบ"; err.textContent = ff.n >= 5 ? "รหัสไม่ถูกต้อง ลองผิดหลายครั้ง รอ " + Math.round((ff.until - Date.now()) / 1000) + " วินาที" : "รหัสไม่ถูกต้อง"; inp.value = ""; inp.focus();
             card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");

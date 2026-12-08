@@ -998,6 +998,8 @@
     .sc-gate h1{ font-size:26px; }
   }
   @media (prefers-reduced-motion: reduce){ .sc-orb, .sc-gate-avatar, .sc-gate-shell{ animation:none !important; } .sc-gate{ transition:none; } }
+  #settingsPanel{ max-height:calc(100vh - 90px); max-height:calc(100dvh - 90px); overflow-y:auto; overscroll-behavior:contain; }
+  #scLogoutRow{ padding-bottom:4px; }
 </style>
 <script>
 /* Refuse to show the page inside another site's frame (clickjacking) */

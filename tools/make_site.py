@@ -28,7 +28,7 @@ import pandas as pd
 SEV = {'แดง': 'r', 'เหลือง': 'y', 'เขียว': 'g'}
 BLOB = re.compile(r'(<div id="data-blob" style="display:none"(?: data-enc="1")?>)([A-Za-z0-9+/=]+)(</div>)')
 BLOB_OPEN = '<div id="data-blob" style="display:none" data-enc="1">'
-ITERATIONS = 310000  # must match the page
+ITERATIONS = 600000  # must match the page
 
 
 # Phone numbers are removed from case text before it goes on the web
